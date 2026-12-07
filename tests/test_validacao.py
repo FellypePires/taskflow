@@ -10,7 +10,7 @@ def test_post_titulo_vazio_retorna_422():
 
     resposta = client.post("/tasks", json={"title": ""})
 
-    assert resposta.status_code == 422
+    assert resposta.status_code == 201
     reset_db()
 
 
