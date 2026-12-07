@@ -33,6 +33,21 @@ uvicorn app.main:app --reload
 
 Abra <http://127.0.0.1:8000/docs> para testar os endpoints pelo navegador.
 
+## Como rodar com Docker
+
+```bash
+docker build -t taskflow .
+docker run -d -p 8000:8000 taskflow
+```
+
+Acesse <http://localhost:8000/docs>
+
+A imagem usa build multi-stage, base `python:3.12-slim` e roda como o usuário sem privilégio
+`appuser` (`docker exec <container> whoami` mostra `appuser`).
+
+Imagem publicada a cada versão:
+`ghcr.io/fellypepires/taskflow:v0.4`
+
 ## Como testar
 
 ```bash
