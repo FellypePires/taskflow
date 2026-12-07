@@ -1,0 +1,33 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: taskflow
+spec:
+  replicas: 3                    # quero 3 cópias
+  selector:
+    matchLabels:
+      app: taskflow
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxSurge: 1                # sobe 1 extra por vez
+      maxUnavailable: 0          # nunca fica abaixo de 3
+  template:
+    metadata:
+      labels:
+        app: taskflow
+    spec:
+      containers:
+        - name: api
+          image: ghcr.io/fellypepires/taskflow:v0.4
+          ports:
+            - containerPort: 8000
+          readinessProbe:        # só recebe tráfego se responder
+            httpGet:
+              path: /tasks
+              port: 8000
+            initialDelaySeconds: 3
+            periodSeconds: 5
+          resources:
+            requests: {cpu: 50m, memory: 64Mi}
+            limits: {cpu: 250m, memory: 128Mi}
