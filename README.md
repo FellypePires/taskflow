@@ -109,6 +109,7 @@ $ git log --graph --oneline v0.1
 | [#3](https://github.com/FellypePires/taskflow/pull/3) | Checkpoint 4: workflow de CD que publica a imagem no ghcr.io a cada tag |
 | [#4](https://github.com/FellypePires/taskflow/pull/4) | Checkpoint 4: Deployment e Service do Kubernetes |
 | [#5](https://github.com/FellypePires/taskflow/pull/5) | Demonstração do Checkpoint 3: CI bloqueando o merge (fechado sem merge) |
+| [#6](https://github.com/FellypePires/taskflow/pull/6) | Checkpoint 4: documentação (Kubernetes, ShopRápido) e prints do CI e do cluster |
 
 ## Integração contínua (Checkpoint 3)
 
