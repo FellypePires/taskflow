@@ -57,9 +57,14 @@ pytest
 ## Estrutura
 
 ```
-app/main.py          # a API
-tests/test_tasks.py  # 3 testes automatizados
-requirements.txt     # dependências com versões fixas
+app/main.py                   # a API
+tests/                        # 9 testes automatizados (pytest)
+requirements.txt              # dependências com versões fixas
+Dockerfile, .dockerignore     # imagem de container multi-stage
+.github/workflows/ci.yml      # CI: lint e testes em push e PR
+.github/workflows/cd.yml      # CD: publica a imagem no ghcr.io a cada tag v*
+k8s/                          # Deployment e Service do Kubernetes
+docs/                         # situações-problema (PBL), conflito e prints
 ```
 
 ---
@@ -70,36 +75,51 @@ requirements.txt     # dependências com versões fixas
 - [x] Criar um `.gitignore` para Python (inclua `.venv/` e `__pycache__/`)
 - [x] Fazer **pelo menos 5 commits** no padrão [Conventional Commits](https://www.conventionalcommits.org/pt-br/v1.0.0/), dos dois integrantes (trabalho individual)
 - [x] Substituir a seção "Integrantes" abaixo e completar este README
-- [ ] Adicionar o print do `git log --graph --oneline` do laboratório
+- [x] Adicionar o print do `git log --graph --oneline` do laboratório
 - [x] Criar `docs/pbl-semana1.md` com a situação-problema EntregaJá
 - [x] Criar a tag: `git tag v0.1` e `git push --tags`
+
+### `git log --graph --oneline` (até a tag `v0.1`)
+
+```text
+$ git log --graph --oneline v0.1
+* e98c2ee docs(readme): marca itens concluídos do checkpoint 1
+* 13810e9 chore: adiciona .gitignore para Python
+* b518579 docs(readme): preenche integrantes com @FellypePires
+* dde740b docs(pbl): define autor único na análise da semana 1
+* 1e6717e docs: adiciona análise PBL da semana 1 (situação EntregaJá)
+* ff36291 chore: versão inicial do projeto-base TaskFlow
+* 7be3055 Initial commit
+```
 
 ## Checkpoint 2 (tag `v0.2`)
 
 - `GET /tasks/{id}` retorna a tarefa ou HTTP 404.
 - `GET /tasks?done=true|false` filtra por status; sem parâmetro, lista tudo.
 - Os testes das duas funcionalidades ficam em arquivos separados em `tests/`.
+- `.github/pull_request_template.md` padroniza a descrição dos PRs.
 - `docs/pbl-semana2.md` e `docs/conflito.md` registram as atividades da Aula 02.
 
-O código deste checkpoint está preparado em commits locais. Os links de PR, a revisão por
-outra pessoa e a evidência visual do conflito precisam corresponder a ações reais no GitHub;
-nenhuma delas foi registrada nesta cópia local.
+## Pull Requests
+
+| PR | Conteúdo |
+| --- | --- |
+| [#1](https://github.com/FellypePires/taskflow/pull/1) | Checkpoints 2 e 3: busca por id, filtro por status, testes, CI e documentação |
 
 ## Integração contínua (Checkpoint 3)
 
-O workflow em `.github/workflows/ci.yml` é executado em `push` para `main` e em Pull Requests
-direcionados a `main`. Ele valida o estilo com Ruff e executa os testes com cobertura mínima de
-70%. O check do job se chama `testes`.
+Todo push e todo PR para a `main` rodam o workflow `.github/workflows/ci.yml`: lint com Ruff e
+testes com cobertura mínima de 70%. A `main` só aceita merge com o check `testes` verde.
 
-### Evidências do fluxo vermelho e verde
+### PR bloqueado por teste quebrado
 
-O professor pede capturas de um PR bloqueado por teste, do log do CI e do mesmo PR verde após a
-correção. Os arquivos abaixo devem ser adicionados depois da execução real do workflow no GitHub;
-esta cópia local ainda não contém essas capturas.
+![PR bloqueado](docs/img/ci-bloqueado.png)
 
-- `docs/img/ci-bloqueado.png`
-- `docs/img/ci-log.png`
-- `docs/img/ci-verde.png`
+![Log do erro](docs/img/ci-log.png)
+
+### Depois da correção
+
+![CI verde](docs/img/ci-verde.png)
 
 ### GitHub Actions e Jenkins
 
@@ -110,8 +130,35 @@ esta cópia local ainda não contém essas capturas.
 | Onde executa | Runners hospedados pelo GitHub ou runners próprios. | Controller e agents administrados pela equipe, localmente ou em infraestrutura escolhida. |
 | Manutenção | GitHub mantém o serviço hospedado; o projeto mantém workflow, actions e runners próprios. | A equipe mantém servidor, atualizações, plugins, credenciais, disponibilidade e agentes. |
 
-Essa comparação descreve as opções técnicas. O laboratório comparativo do Jenkins ainda precisa
-ser executado para registrar a experiência e os tempos observados.
+## Entrega contínua (Checkpoint 4)
+
+O workflow `.github/workflows/cd.yml` roda quando uma tag `v*` é enviada: faz login no
+GitHub Container Registry com o `GITHUB_TOKEN`, constrói a imagem com o `Dockerfile` e publica
+`ghcr.io/fellypepires/taskflow:<tag>`. A CI roda a cada PR; o CD roda a cada versão marcada,
+e a tag só é criada com a `main` verde.
+
+## Kubernetes
+
+Manifestos em `k8s/`: Deployment com 3 réplicas, rolling update sem indisponibilidade
+(`maxSurge: 1`, `maxUnavailable: 0`) e readinessProbe em `/tasks`, e Service NodePort
+(porta 30080).
+
+```bash
+kubectl apply -f k8s/
+kubectl get pods
+```
+
+### 3 Pods rodando
+
+![Pods](docs/img/k8s-pods.png)
+
+### Rollback de uma versão quebrada
+
+![Rollback](docs/img/k8s-rollback.png)
+
+A imagem foi trocada por uma tag que não existe (`v9.9`): o Pod novo ficou em `ErrImagePull`
+e nunca passou na readinessProbe, então os 3 Pods antigos seguiram atendendo e a API não saiu
+do ar (`maxUnavailable: 0`). O `kubectl rollout undo` voltou o Deployment para a revisão anterior.
 
 ## Integrantes
 
