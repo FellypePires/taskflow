@@ -105,19 +105,32 @@ $ git log --graph --oneline v0.1
 | PR | Conteúdo |
 | --- | --- |
 | [#1](https://github.com/FellypePires/taskflow/pull/1) | Checkpoints 2 e 3: busca por id, filtro por status, testes, CI e documentação |
+| [#2](https://github.com/FellypePires/taskflow/pull/2) | Checkpoint 4: Dockerfile multi-stage, `.dockerignore` e "Como rodar com Docker" |
+| [#3](https://github.com/FellypePires/taskflow/pull/3) | Checkpoint 4: workflow de CD que publica a imagem no ghcr.io a cada tag |
+| [#4](https://github.com/FellypePires/taskflow/pull/4) | Checkpoint 4: Deployment e Service do Kubernetes |
+| [#5](https://github.com/FellypePires/taskflow/pull/5) | Demonstração do Checkpoint 3: CI bloqueando o merge (fechado sem merge) |
 
 ## Integração contínua (Checkpoint 3)
 
 Todo push e todo PR para a `main` rodam o workflow `.github/workflows/ci.yml`: lint com Ruff e
-testes com cobertura mínima de 70%. A `main` só aceita merge com o check `testes` verde.
+testes com cobertura mínima de 70%. A regra de proteção da `main` exige Pull Request e o check
+`testes` verde.
 
 ### PR bloqueado por teste quebrado
+
+No [PR #5](https://github.com/FellypePires/taskflow/pull/5) o teste de título vazio foi alterado
+de propósito para esperar 201 em vez de 422. O check `testes` (marcado como *Required*) falhou e
+o merge ficou bloqueado; o log mostra `FAILED tests/test_validacao.py::test_post_titulo_vazio_retorna_422`
+com `assert 422 == 201`.
 
 ![PR bloqueado](docs/img/ci-bloqueado.png)
 
 ![Log do erro](docs/img/ci-log.png)
 
 ### Depois da correção
+
+O valor voltou para 422 no mesmo PR, a CI rodou de novo e ficou verde (commit ✗ seguido de ✓).
+O PR foi fechado sem merge: serviu só como prova de que a proteção funciona.
 
 ![CI verde](docs/img/ci-verde.png)
 
